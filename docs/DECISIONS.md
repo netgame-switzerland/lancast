@@ -2002,8 +2002,7 @@ https://chromium.googlesource.com/openscreen/+/HEAD/cast/docs/USING.md.
   browser minimized, and without browser UI.
 - **Today:** WGC captures the whole browser window (UI included, only the visible tab, not while
   minimized). Audio already works through the process tree (D13).
-  - Workaround 1: a Browser Source in OBS on the central machine (no LANcast needed).
-  - Workaround 2: `msedge --app=URL --user-data-dir=...` gives a window without browser UI that can
+  - Workaround: `msedge --app=URL --user-data-dir=...` gives a window without browser UI that can
     be covered, but not minimized.
 - **Browser internals:** in `getDisplayMedia`, "window" and "screen" use the same OS capture as
   LANcast. "Tab" takes the frames from the browser's own compositor. An outside process can only
