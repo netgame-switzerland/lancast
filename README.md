@@ -248,6 +248,12 @@ deny.toml            cargo-deny: allowed licenses, advisories, sources
 docs/                SPEC, DECISIONS, ICON, EVENT_LINKS
 ```
 
+## Next steps
+Ideas that are planned but not scheduled yet:
+- **Share a browser tab:** put HTML/CSS/JS animations or any tab on the projector while the sharer keeps working, with no browser UI and without full screen. Planned as a Chromium extension (Chrome, Edge, …) that sends the tab to LANcast. Details in [D60](docs/DECISIONS.md).
+  - Until then: a Browser Source in OBS on the central PC, or `msedge --app=URL` and LANcast's normal window capture.
+- **Tournament mode:** send the stream a few seconds late, so the projector gives the opposing team no live information. Details in [D20](docs/DECISIONS.md).
+
 ## License
 LANcast is licensed under the [Apache License 2.0](LICENSE); see [`NOTICE`](NOTICE).
 

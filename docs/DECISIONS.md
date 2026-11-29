@@ -1990,6 +1990,49 @@ https://learn.microsoft.com/uwp/api/windows.graphics.capture.direct3d11capturefr
   motion; only worth trying if it is visible on the projector. Sources that themselves deliver
   unevenly (the 240 Hz PC in D57 captured only ~30 fps with 25–67 ms gaps) are passed on as they are.
 
+### D60. Sharing a browser tab: a Chromium extension (idea, deferred, 2026-11-29)
+Sources: https://developer.chrome.com/docs/extensions/reference/api/tabCapture,
+https://bugzilla.mozilla.org/show_bug.cgi?id=1391223,
+https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/API/tabs/captureTab,
+https://fxdx.dev/cdp-retirement-in-firefox/,
+https://chromium.googlesource.com/openscreen/+/HEAD/cast/docs/USING.md.
+
+- **Goal (user request):** show HTML/CSS/JS animations, or any browser tab, on the projector. The
+  sharer keeps working on the same PC: the tab runs in the background, ideally even with the
+  browser minimized, and without browser UI.
+- **Today:** WGC captures the whole browser window (UI included, only the visible tab, not while
+  minimized). Audio already works through the process tree (D13).
+  - Workaround 1: a Browser Source in OBS on the central machine (no LANcast needed).
+  - Workaround 2: `msedge --app=URL --user-data-dir=...` gives a window without browser UI that can
+    be covered, but not minimized.
+- **Browser internals:** in `getDisplayMedia`, "window" and "screen" use the same OS capture as
+  LANcast. "Tab" takes the frames from the browser's own compositor. An outside process can only
+  get those frames if the browser offers them.
+  - Chromium extension: `chrome.tabCapture` gives a stream with video and audio.
+  - DevTools Protocol `Page.startScreencast`: still images only, no audio, needs a debug port.
+  - Firefox: no tabCapture equivalent (`tabs.captureTab` gives still images only). CDP was removed
+    in Firefox 141.
+- **Rejected:**
+  - *CEF / an embedded browser in LANcast:* a separate profile without history, password manager
+    or logins. Not convenient enough (user decision).
+  - *LANcast as a Cast receiver:* Cast is not WebRTC (CastV2 control on TLS port 8009, encrypted
+    RTP). Chrome only accepts receivers with a Google-signed device certificate ("Cast built-in"
+    licensing). Open Screen's self-signed certificates need a developer flag on every client.
+- **Decision:** if it is picked up, build a Chromium extension (Chrome, Edge, …). The user clicks
+  its icon, `chrome.tabCapture` takes the tab in an MV3 offscreen document, and the extension
+  streams to LANcast over a localhost WebSocket. LANcast sends it as an NDI source.
+  - Native messaging only for control messages: JSON makes it unsuitable for video.
+  - Video: raw frames first (720p30 ≈ 110 MB/s, 1080p30 ≈ 250 MB/s). If that's too much, H.264 via
+    WebCodecs and a decode with Media Foundation.
+  - Audio: PCM over the same socket.
+  - The local server accepts only localhost and only the extension, so no web page can feed video
+    in.
+  - Distribution: store, or loaded unpacked from the ZIP (Chrome warns at every start).
+- **First step, a prototype:** does capture keep running when the browser is minimized? (A captured
+  tab counts as visible; to be confirmed.) Also measure the frame rate of raw frames over the
+  WebSocket, and test audio.
+- **Deferred** (user decision 2026-11-29).
+
 ### Open items after M0
 - Check visually: test pattern and tone in NDI Studio Monitor (pick the source from the ☰ menu).
   Also check the yellow border during `wgc_window`.
